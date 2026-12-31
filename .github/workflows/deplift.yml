@@ -1,0 +1,30 @@
+name: Dependency update (deplift)
+
+on:
+  schedule:
+    - cron: '5 0 * * 6' # every Saturday at 00:05 UTC
+  workflow_dispatch:
+
+jobs:
+  deplift:
+    uses: szhsin/deplift-action/.github/workflows/deplift.yml@v2
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    secrets: # Claude needs one of these. If both are set, it uses the API key.
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+  # deplift only deploys a `website` folder, but here the whole repo is the website.
+  deploy:
+    needs: deplift
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Deploy the website
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run gh-pages.yml --ref "$GITHUB_REF_NAME"

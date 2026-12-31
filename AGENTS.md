@@ -3,7 +3,7 @@
 ## Project
 
 NPM Stats is a client-side React and TypeScript app built with Vite and deployed
-to GitHub Pages. See the README for features and usage. Use Node.js 24 and npm.
+to GitHub Pages. See the README for features and usage. Use Node.js 26 and npm.
 
 ## Git and commits
 

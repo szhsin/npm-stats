@@ -1,44 +1,48 @@
 name: Deploy to GitHub Pages
 
 on:
-  push:
-    branches: [master, next]
   workflow_dispatch:
-
-permissions:
-  contents: read
+  workflow_run:
+    workflows: ['CI']
+    types:
+      - completed
+    branches:
+      - master
+      - next
 
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
+  # Runs the installed packages, so it can only read the repo and its Pages settings
   build:
+    if: >-
+      ${{
+        github.event_name == 'workflow_dispatch' ||
+        github.event.workflow_run.conclusion == 'success'
+      }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pages: read
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
-          cache: npm
+          node-version: '26'
+          # Workflows that run new, unreviewed packages can write to the cache.
+          package-manager-cache: false
 
       - name: Install dependencies
         run: npm ci
-
-      - name: Check formatting
-        run: npm run format:check
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Test
-        run: npm test
 
       - name: Configure Pages
         id: pages
@@ -66,9 +70,11 @@ jobs:
     permissions:
       pages: write
       id-token: write
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
