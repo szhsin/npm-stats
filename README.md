@@ -33,7 +33,7 @@ In a package's results, click **View on npm** to open its npm page in a new tab.
 
 ## Run locally
 
-With Node.js 24 installed, run:
+With Node.js 26 installed, run:
 
 ```bash
 npm ci

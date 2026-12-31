@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run format:check && npm run lint && tsc -b && vite build",
+    "postbuild": "mkdir -p dist/author && cp dist/index.html dist/author/index.html && cp dist/index.html dist/404.html",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "oxlint",
